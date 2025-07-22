@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaskCurver - SVG Mask Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for better aesthetics if needed, otherwise Tailwind handles most */
+        body {
+            background-color: #f0f2f5;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4a5568; /* Tailwind gray-700 */
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4a5568; /* Tailwind gray-700 */
+            cursor: pointer;
+        }
+        input[type="range"].accent-gray-600::-webkit-slider-thumb {
+            background: #4b5563; /* Tailwind gray-600 */
+        }
+        input[type="range"].accent-gray-600::-moz-range-thumb {
+            background: #4b5563; /* Tailwind gray-600 */
+        }
+
+        /* Custom CSS to force long words/strings to break */
+        .break-long-words {
+            word-break: break-all; /* Breaks words at any character to prevent overflow */
+            /* word-wrap: break-word; /* Older property, but good for compatibility */ */
+        }
+    </style>
+</head>
+<body class="p-6">
+    <div class="wrap">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-4">
+                <div class="space-y-4">
+                    <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-lg">
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-medium text-gray-800">MaskCurver - v.1.0</h3>
+                                <button onclick="resetDefaults()"
+                                        class="bg-black text-white px-3 py-1.5 rounded-md border-none font-medium text-sm hover:bg-gray-800 transition-colors">
+                                    Reset
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label for="shapeWidth" class="block text-sm text-gray-600 mb-2">Width</label>
+                                    <input type="number" id="shapeWidth" value="1920" min="1" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-800 focus:border-gray-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="shapeHeight" class="block text-sm text-gray-600 mb-2">Height</label>
+                                    <input type="number" id="shapeHeight" value="1080" min="1" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-800 focus:border-gray-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                    <h4 class="text-sm font-medium text-gray-800 mb-2">Top Left</h4>
+                                    <div class="space-y-2">
+                                        <div>
+                                            <label for="tlType" class="block text-xs text-gray-600 mb-1">Type</label>
+                                            <select id="tlType" class="w-full px-2 py-1 bg-white border border-gray-300 rounded text-gray-800 text-sm focus:border-gray-500 focus:outline-none">
+                                                <option value="none">None</option>
+                                                <option value="curved">Curved</option>
+                                                <option value="inverted">Inverted</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="tlRadius" class="block text-xs text-gray-600 mb-1">Radius</label>
+                                            <div class="flex gap-2 items-center">
+                                                <input type="range" id="tlRadius" min="0" max="1000" value="20"
+                                                       class="flex-1 accent-gray-600">
+                                                <input type="number" id="tlRadiusInput" min="0" max="1000" value="20"
+                                                       class="w-[70px] px-1 py-1 bg-white border border-gray-300 rounded text-xs text-gray-800 focus:border-gray-500 focus:outline-none">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="tlSmoothness" class="block text-xs text-gray-600 mb-1">Smoothness</label>
+                                            <div class="flex gap-2 items-center">
+                                                <input type="range" id="tlSmoothness" min="0" max="100" value="50"
+                                                       class="flex-1 accent-gray-600">
+                                                <input type="number" id="tlSmoothnessInput" min="0" max="100" value="50"
+                                                       class="w-[70px] px-1 py-1 bg-white border border-gray-300 rounded text-xs text-gray-800 focus:border-gray-500 focus:outline-none">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                    <h4 class="text-sm font-medium text-gray-800 mb-2">Top Right</h4>
+                                    <div class="space-y-2">
+                                        <div>
+                                            <label for="trType" class="block text-xs text-gray-600 mb-1">Type</label>
+                                            <select id="trType" class="w-full px-2 py-1 bg-white border border-gray-300 rounded text-gray-800 text-sm focus:border-gray-500 focus:outline-none">
+                                                <option value="none">None</option>
+                                                <option value="curved">Curved</option>
+                                                <option value="inverted">Inverted</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="trRadius" class="block text-xs text-gray-600 mb-1">Radius</label>
+                                            <div class="flex gap-2 items-center">
+                                                <input type="range" id="trRadius" min="0" max="1000" value="20"
+                                                       class="flex-1 accent-gray-600">
+                                                <input type="number" id="trRadiusInput" min="0" max="1000" value="20"
+                                                       class="w-[70px] px-1 py-1 bg-white border border-gray-300 rounded text-xs text-gray-800 focus:border-gray-500 focus:outline-none">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="trSmoothness" class="block text-xs text-gray-600 mb-1">Smoothness</label>
+                                            <div class="flex gap-2 items-center">
+                                                <input type="range" id="trSmoothness" min="0" max="100" value="50"
+                                                       class="flex-1 accent-gray-600">
+                                                <input type="number" id="trSmoothnessInput" min="0" max="100" value="50"
+                                                       class="w-[70px] px-1 py-1 bg-white border border-gray-300 rounded text-xs text-gray-800 focus:border-gray-500 focus:outline-none">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                    <h4 class="text-sm font-medium text-gray-800 mb-2">Bottom Left</h4>
+                                    <div class="space-y-2">
+                                        <div>
+                                            <label for="blType" class="block text-xs text-gray-600 mb-1">Type</label>
+                                            <select id="blType" class="w-full px-2 py-1 bg-white border border-gray-300 rounded text-gray-800 text-sm focus:border-gray-500 focus:outline-none">
+                                                <option value="none">None</option>
+                                                <option value="curved">Curved</option>
+                                                <option value="inverted">Inverted</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="blRadius" class="block text-xs text-gray-600 mb-1">Radius</label>
+                                            <div class="flex gap-2 items-center">
+                                                <input type="range" id="blRadius" min="0" max="1000" value="20"
+                                                       class="flex-1 accent-gray-600">
+                                                <input type="number" id="blRadiusInput" min="0" max="1000" value="20"
+                                                       class="w-[70px] px-1 py-1 bg-white border border-gray-300 rounded text-xs text-gray-800 focus:border-gray-500 focus:outline-none">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="blSmoothness" class="block text-xs text-gray-600 mb-1">Smoothness</label>
+                                            <div class="flex gap-2 items-center">
+                                                <input type="range" id="blSmoothness" min="0" max="100" value="50"
+                                                       class="flex-1 accent-gray-600">
+                                                <input type="number" id="blSmoothnessInput" min="0" max="100" value="50"
+                                                       class="w-[70px] px-1 py-1 bg-white border border-gray-300 rounded text-xs text-gray-800 focus:border-gray-500 focus:outline-none">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                    <h4 class="text-sm font-medium text-gray-800 mb-2">Bottom Right</h4>
+                                    <div class="space-y-2">
+                                        <div>
+                                            <label for="brType" class="block text-xs text-gray-600 mb-1">Type</label>
+                                            <select id="brType" class="w-full px-2 py-1 bg-white border border-gray-300 rounded text-gray-800 text-sm focus:border-gray-500 focus:outline-none">
+                                                <option value="none">None</option>
+                                                <option value="curved">Curved</option>
+                                                <option value="inverted">Inverted</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="brRadius" class="block text-xs text-gray-600 mb-1">Radius</label>
+                                            <div class="flex gap-2 items-center">
+                                                <input type="range" id="brRadius" min="0" max="1000" value="20"
+                                                       class="flex-1 accent-gray-600">
+                                                <input type="number" id="brRadiusInput" min="0" max="1000" value="20"
+                                                       class="w-[70px] px-1 py-1 bg-white border border-gray-300 rounded text-xs text-gray-800 focus:border-gray-500 focus:outline-none">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="brSmoothness" class="block text-xs text-gray-600 mb-1">Smoothness</label>
+                                            <div class="flex gap-2 items-center">
+                                                <input type="range" id="brSmoothness" min="0" max="100" value="50"
+                                                       class="flex-1 accent-gray-600">
+                                                <input type="number" id="brSmoothnessInput" min="0" max="100" value="50"
+                                                       class="w-[70px] px-1 py-1 bg-white border border-gray-300 rounded text-xs text-gray-800 focus:border-gray-500 focus:outline-none">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-start gap-4 mb-0">
+                            <button onclick="applyPreset('allCurved')"
+                                    class="px-4 py-2 bg-gray-800 hover:bg-black text-white rounded-lg text-sm transition-colors">
+                                All Curved
+                            </button>
+                            <button onclick="applyPreset('allInverted')"
+                                    class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-sm transition-colors">
+                                All Inverted
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-medium text-gray-800">Paste SVG Code to Import</h3>
+                            <button onclick="importSVGCode()"
+                                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm transition-all transform hover:scale-105">
+                                Import Code
+                            </button>
+                        </div>
+                        <div class="mb-6">
+                            <textarea id="importCode" rows="6" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-800 focus:border-gray-500 focus:outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-medium text-gray-800">Preview</h3>
+                            <div class="flex gap-2">
+                                <button onclick="saveAsSVG(event)"
+                                        class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg border-none font-medium text-sm transition-colors">
+                                    Save as SVG
+                                </button>
+                                <button onclick="saveAsPNG(event)"
+                                        class="bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-lg border-none font-medium text-sm transition-colors">
+                                    Save as PNG
+                                </button>
+                            </div>
+                        </div>
+                        <div id="previewContainer" class="bg-gray-50 rounded-lg p-6 flex items-center justify-center relative w-full overflow-hidden" style="aspect-ratio: 3 / 2;">
+                            <svg id="previewSVG" class="border border-gray-300 w-full h-auto" preserveAspectRatio="xMidYMid meet">
+                                <path id="previewPath" fill="#000000"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-medium text-gray-800">Generated SVG Code</h3>
+                            <button onclick="copySVGCode(event)"
+                                    class="px-4 py-2 bg-gray-800 hover:bg-black text-white rounded-lg text-sm transition-colors">
+                                Copy Code
+                            </button>
+                        </div>
+                        <div class="bg-gray-900 rounded-lg p-4 max-h-60 overflow-y-auto">
+                            <pre id="svgCode" class="text-green-400 text-sm font-mono whitespace-pre-wrap break-long-words"></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-medium text-gray-800">Elementor CSS Code for Image SVG</h3>
+                            <button onclick="copyImageCode(event)"
+                                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors">
+                                Copy Code
+                            </button>
+                        </div>
+                        <div class="bg-gray-900 rounded-lg p-4 max-h-[400px] h-[400px] overflow-y-auto">
+                            <pre id="imageCode" class="text-blue-400 text-sm font-mono whitespace-pre-wrap break-long-words"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-8 text-center text-gray-500 text-sm">
+        <p>Developed by <a href="https://www.royaltechbd.com" target="_blank" class="text-blue-600 hover:underline">Royal Technologies</a></p>
+    </footer>
+
+    <script>
+        // Initialize radius value displays
+        document.addEventListener('DOMContentLoaded', function() {
+            updateRadiusDisplays();
+            generateSVG();
+        });
+
+        // Update radius and smoothness displays and sync inputs
+        function updateRadiusDisplays() {
+            ['tl', 'tr', 'bl', 'br'].forEach(corner => {
+                const radiusSlider = document.getElementById(corner + 'Radius');
+                const radiusInput = document.getElementById(corner + 'RadiusInput');
+                const smoothnessSlider = document.getElementById(corner + 'Smoothness');
+                const smoothnessInput = document.getElementById(corner + 'SmoothnessInput');
+
+                // Sync radius slider and input
+                radiusSlider.addEventListener('input', function() {
+                    radiusInput.value = this.value;
+                    generateSVG();
+                });
+                radiusInput.addEventListener('input', function() {
+                    radiusSlider.value = this.value;
+                    generateSVG();
+                });
+
+                // Sync smoothness slider and input
+                smoothnessSlider.addEventListener('input', function() {
+                    smoothnessInput.value = this.value;
+                    generateSVG();
+                });
+                smoothnessInput.addEventListener('input', function() {
+                    smoothnessSlider.value = this.value;
+                    generateSVG();
+                });
+            });
+        }
+
+        // Add event listeners for real-time updates
+        ['tlType', 'trType', 'blType', 'brType', 'shapeWidth', 'shapeHeight'].forEach(id => {
+            document.getElementById(id).addEventListener('change', generateSVG);
+        });
+
+        function resetDefaults() {
+            const corners = ['tl', 'tr', 'bl', 'br'];
+            corners.forEach(corner => {
+                document.getElementById(corner + 'Type').value = 'none';
+                document.getElementById(corner + 'Radius').value = 20;
+                document.getElementById(corner + 'RadiusInput').value = 20;
+                document.getElementById(corner + 'Smoothness').value = 50;
+                document.getElementById(corner + 'SmoothnessInput').value = 50;
+            });
+
+            document.getElementById('shapeWidth').value = 1920;
+            document.getElementById('shapeHeight').value = 1080;
+
+            const resetButton = document.querySelector('button[onclick="resetDefaults()"]');
+            const originalText = resetButton.textContent;
+            resetButton.textContent = 'Reset Done';
+            resetButton.classList.remove('bg-black', 'hover:bg-gray-800');
+            resetButton.classList.add('bg-gray-600');
+            generateSVG();
+            setTimeout(() => {
+                resetButton.textContent = originalText;
+                resetButton.classList.remove('bg-gray-600');
+                resetButton.classList.add('bg-black', 'hover:bg-gray-800');
+            }, 2000);
+        }
+
+        function applyPreset(preset) {
+            const corners = ['tl', 'tr', 'bl', 'br'];
+
+            switch(preset) {
+                case 'allCurved':
+                    corners.forEach(corner => {
+                        document.getElementById(corner + 'Type').value = 'curved';
+                        document.getElementById(corner + 'Radius').value = 25;
+                        document.getElementById(corner + 'RadiusInput').value = 25;
+                        document.getElementById(corner + 'Smoothness').value = 50;
+                        document.getElementById(corner + 'SmoothnessInput').value = 50;
+                    });
+                    break;
+                case 'allInverted':
+                    corners.forEach(corner => {
+                        document.getElementById(corner + 'Type').value = 'inverted';
+                        document.getElementById(corner + 'Radius').value = 30;
+                        document.getElementById(corner + 'RadiusInput').value = 30;
+                        document.getElementById(corner + 'Smoothness').value = 50;
+                        document.getElementById(corner + 'SmoothnessInput').value = 50;
+                    });
+                    break;
+            }
+            generateSVG();
+        }
+
+        function importSVGCode() {
+            const rawCode = document.getElementById('importCode').value.trim();
+            if (!rawCode) {
+                alert('Please paste valid code to import.');
+                return;
+            }
+
+            let svgString = rawCode;
+            let importedWidth = 1920, importedHeight = 1080;
+            let corners = {
+                tl: { type: 'none', radius: 20, smoothness: 0.5 },
+                tr: { type: 'none', radius: 20, smoothness: 0.5 },
+                bl: { type: 'none', radius: 20, smoothness: 0.5 },
+                br: { type: 'none', radius: 20, smoothness: 0.5 }
+            };
+
+            // Extract comment from CSS if present
+            let commentMatch = rawCode.match(/\/\*.*Width:\s*(\d+),\s*Height:\s*(\d+),\s*Top\s*Left\s*Type:\s*(\w+),\s*Top\s*Left\s*Radius:\s*(\d+),\s*Top\s*Left\s*Smoothness:\s*(\d+),\s*Top\s*Right\s*Type:\s*(\w+),\s*Top\s*Right\s*Radius:\s*(\d+),\s*Top\s*Right\s*Smoothness:\s*(\d+),\s*Bottom\s*Left\s*Type:\s*(\w+),\s*Bottom\s*Left\s*Radius:\s*(\d+),\s*Bottom\s*Left\s*Smoothness:\s*(\d+),\s*Bottom\s*Right\s*Type:\s*(\w+),\s*Bottom\s*Right\s*Radius:\s*(\d+),\s*Bottom\s*Right\s*Smoothness:\s*(\d+)\s*\*\//);
+            if (commentMatch) {
+                importedWidth = parseInt(commentMatch[1]);
+                importedHeight = parseInt(commentMatch[2]);
+                corners.tl.type = commentMatch[3];
+                corners.tl.radius = parseInt(commentMatch[4]);
+                corners.tl.smoothness = parseInt(commentMatch[5]) / 100;
+                corners.tr.type = commentMatch[6];
+                corners.tr.radius = parseInt(commentMatch[7]);
+                corners.tr.smoothness = parseInt(commentMatch[8]) / 100;
+                corners.bl.type = commentMatch[9];
+                corners.bl.radius = parseInt(commentMatch[10]);
+                corners.bl.smoothness = parseInt(commentMatch[11]) / 100;
+                corners.br.type = commentMatch[12];
+                corners.br.radius = parseInt(commentMatch[13]);
+                corners.br.smoothness = parseInt(commentMatch[14]) / 100;
+            } else {
+                // Fallback to SVG parsing if no comment
+                let svgMatch = rawCode.match(/mask-image:\s*url\((['"]?)data:image\/svg\+xml;utf8,(.*?)\1\)/is);
+                if (!svgMatch) {
+                    svgMatch = rawCode.match(/data:image\/svg\+xml;utf8,(.*?)(["')\s;]|$)/is);
+                }
+
+                if (svgMatch && (svgMatch[1] || svgMatch[2])) {
+                    try {
+                        let embedded = svgMatch[2] || svgMatch[1];
+                        if (embedded.includes('%') || embedded.includes('&') || embedded.includes('+')) {
+                            embedded = decodeURIComponent(embedded);
+                        }
+                        svgString = embedded;
+
+                        const parser = new DOMParser();
+                        const svgDoc = parser.parseFromString(svgString, 'image/svg+xml');
+                        const svgElement = svgDoc.querySelector('svg');
+                        const pathElement = svgDoc.querySelector('path');
+
+                        if (svgElement && pathElement) {
+                            const widthAttr = svgElement.getAttribute('width');
+                            const heightAttr = svgElement.getAttribute('height');
+                            const viewBox = svgElement.getAttribute('viewBox');
+                            if (widthAttr && heightAttr) {
+                                importedWidth = parseInt(widthAttr);
+                                importedHeight = parseInt(heightAttr);
+                            } else if (viewBox) {
+                                const vb = viewBox.split(/\s+/).map(parseFloat);
+                                if (vb.length === 4) {
+                                    importedWidth = vb[2];
+                                    importedHeight = vb[3];
+                                }
+                            }
+                            // Attempt to parse path data and update corner values
+                            Object.assign(corners, parsePathData(pathElement.getAttribute('d'), importedWidth, importedHeight));
+                        }
+                    } catch (err) {
+                        alert('Failed to decode embedded SVG data.');
+                        return;
+                    }
+                } else if (rawCode.includes('<svg')) {
+                    try {
+                        const parser = new DOMParser();
+                        const svgDoc = parser.parseFromString(svgString, 'image/svg+xml');
+                        const svgElement = svgDoc.querySelector('svg');
+                        const pathElement = svgDoc.querySelector('path');
+
+                        if (svgElement && pathElement) {
+                            const widthAttr = svgElement.getAttribute('width');
+                            const heightAttr = svgElement.getAttribute('height');
+                            const viewBox = svgElement.getAttribute('viewBox');
+                            if (widthAttr && heightAttr) {
+                                importedWidth = parseInt(widthAttr);
+                                importedHeight = parseInt(heightAttr);
+                            } else if (viewBox) {
+                                const vb = viewBox.split(/\s+/).map(parseFloat);
+                                if (vb.length === 4) {
+                                    importedWidth = vb[2];
+                                    importedHeight = vb[3];
+                                }
+                            }
+                            // Attempt to parse path data and update corner values
+                            Object.assign(corners, parsePathData(pathElement.getAttribute('d'), importedWidth, importedHeight));
+                        }
+                    } catch (err) {
+                        alert('Invalid SVG structure in raw code.');
+                        return;
+                    }
+                } else {
+                    alert('No valid SVG found in the pasted code.');
+                    return;
+                }
+            }
+
+            // Update form inputs with imported or parsed values
+            document.getElementById('shapeWidth').value = importedWidth;
+            document.getElementById('shapeHeight').value = importedHeight;
+            ['tl', 'tr', 'bl', 'br'].forEach(corner => {
+                document.getElementById(corner + 'Type').value = corners[corner].type;
+                document.getElementById(corner + 'Radius').value = Math.round(corners[corner].radius);
+                document.getElementById(corner + 'RadiusInput').value = Math.round(corners[corner].radius);
+                document.getElementById(corner + 'Smoothness').value = Math.min(100, Math.max(0, Math.round(corners[corner].smoothness * 100)));
+                document.getElementById(corner + 'SmoothnessInput').value = Math.min(100, Math.max(0, Math.round(corners[corner].smoothness * 100)));
+            });
+
+            // Regenerate SVG to reflect updated settings
+            const importButton = document.querySelector('button[onclick="importSVGCode()"]');
+            const originalText = importButton.textContent;
+            importButton.textContent = 'Import Done';
+            importButton.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            importButton.classList.add('bg-blue-500');
+            generateSVG();
+            setTimeout(() => {
+                importButton.textContent = originalText;
+                importButton.classList.remove('bg-blue-500');
+                importButton.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            }, 2000);
+        }
+
+        function parsePathData(pathD, width, height) {
+            // Initialize defaults
+            const corners = {
+                tl: { type: 'none', radius: 0, smoothness: 0.5 },
+                tr: { type: 'none', radius: 0, smoothness: 0.5 },
+                bl: { type: 'none', radius: 0, smoothness: 0.5 },
+                br: { type: 'none', radius: 0, smoothness: 0.5 }
+            };
+
+            // Split path into commands
+            const commands = pathD.match(/[A-Za-z][^A-Za-z]*/g) || [];
+            let currentPos = { x: 0, y: 0 };
+            let commandIndex = 0;
+
+            while (commandIndex < commands.length) {
+                const cmd = commands[commandIndex];
+                const command = cmd[0];
+                const values = cmd.slice(1).trim().split(/[\s,]+/).map(v => (isNaN(parseFloat(v)) ? 0 : parseFloat(v)));
+
+                if (command === 'M') {
+                    currentPos = { x: values[0], y: values[1] };
+                } else if (command === 'L') {
+                    currentPos = { x: values[0], y: values[1] };
+                } else if (command === 'Q') {
+                    const controlX = values[0];
+                    const controlY = values[1];
+                    const endX = values[2];
+                    const endY = values[3];
+
+                    // Determine which corner this Q command affects
+                    // Top-left corner (M 0,R Q 0,0 R,0) or (M R,0 Q 0,0 0,R)
+                    if (Math.abs(currentPos.x - 0) < 1 && Math.abs(currentPos.y - endY) < 1 && Math.abs(endX - 0) < 1) { // M 0,R Q 0,0 R,0
+                        corners.tl.type = 'curved';
+                        corners.tl.radius = Math.max(endY, currentPos.y);
+                    } else if (Math.abs(currentPos.x - endX) < 1 && Math.abs(currentPos.y - 0) < 1 && Math.abs(endY - 0) < 1) { // M R,0 Q 0,0 0,R
+                        corners.tl.type = 'curved';
+                        corners.tl.radius = Math.max(endX, currentPos.x);
+                    }
+                    // Inverted Top-left (M R+s, 0 Q R,0 R,s Q R,R s,R Q 0,R 0,R+s)
+                    else if (Math.abs(currentPos.x - (corners.tl.radius + corners.tl.radius * corners.tl.smoothness)) < 1 && Math.abs(currentPos.y - 0) < 1 && Math.abs(endX - (corners.tl.radius * corners.tl.smoothness)) < 1 && Math.abs(endY - corners.tl.radius) < 1) {
+                        corners.tl.type = 'inverted';
+                        corners.tl.radius = Math.abs(controlY); // Approximating based on control point distance
+                    }
+
+
+                    // Top-right corner (L W-R,0 Q W,0 W,R)
+                    else if (Math.abs(currentPos.x - (width - endX)) < 1 && Math.abs(currentPos.y - 0) < 1 && Math.abs(endY - 0) < 1 && Math.abs(endX - width) < 1) {
+                        corners.tr.type = 'curved';
+                        corners.tr.radius = endY;
+                    }
+                    // Inverted Top-right
+                    else if (Math.abs(currentPos.x - (width - corners.tr.radius - corners.tr.radius * corners.tr.smoothness)) < 1 && Math.abs(currentPos.y - 0) < 1 && Math.abs(controlX - (width - corners.tr.radius)) < 1 && Math.abs(controlY - 0) < 1) {
+                        corners.tr.type = 'inverted';
+                        corners.tr.radius = Math.abs(width - controlX);
+                    }
+
+
+                    // Bottom-right corner (L W,H-R Q W,H W-R,H)
+                    else if (Math.abs(currentPos.x - width) < 1 && Math.abs(currentPos.y - (height - endY)) < 1 && Math.abs(endX - width) < 1 && Math.abs(endY - height) < 1) {
+                        corners.br.type = 'curved';
+                        corners.br.radius = height - currentPos.y;
+                    }
+                    // Inverted Bottom-right
+                    else if (Math.abs(currentPos.x - width) < 1 && Math.abs(currentPos.y - (height - corners.br.radius - corners.br.radius * corners.br.smoothness)) < 1 && Math.abs(controlX - width) < 1 && Math.abs(controlY - (height - corners.br.radius)) < 1) {
+                        corners.br.type = 'inverted';
+                        corners.br.radius = Math.abs(height - controlY);
+                    }
+
+
+                    // Bottom-left corner (L R,H Q 0,H 0,H-R)
+                    else if (Math.abs(currentPos.x - endX) < 1 && Math.abs(currentPos.y - height) < 1 && Math.abs(endX - 0) < 1 && Math.abs(endY - height) < 1) {
+                        corners.bl.type = 'curved';
+                        corners.bl.radius = currentPos.x;
+                    }
+                    // Inverted Bottom-left
+                    else if (Math.abs(currentPos.x - (corners.bl.radius + corners.bl.radius * corners.bl.smoothness)) < 1 && Math.abs(currentPos.y - height) < 1 && Math.abs(controlX - corners.bl.radius) < 1 && Math.abs(controlY - height) < 1) {
+                        corners.bl.type = 'inverted';
+                        corners.bl.radius = Math.abs(controlX);
+                    }
+                    currentPos = { x: endX, y: endY };
+                }
+                commandIndex++;
+            }
+            return corners;
+        }
+
+
+        function generateSVG() {
+            const width = Math.max(1, parseInt(document.getElementById('shapeWidth').value) || 300);
+            const height = Math.max(1, parseInt(document.getElementById('shapeHeight').value) || 200);
+
+            const corners = {
+                tl: {
+                    type: document.getElementById('tlType').value,
+                    radius: Math.max(0, Math.min(1000, parseInt(document.getElementById('tlRadius').value) || 20)),
+                    smoothness: Math.max(0, Math.min(100, parseInt(document.getElementById('tlSmoothness').value) || 50)) / 100
+                },
+                tr: {
+                    type: document.getElementById('trType').value,
+                    radius: Math.max(0, Math.min(1000, parseInt(document.getElementById('trRadius').value) || 20)),
+                    smoothness: Math.max(0, Math.min(100, parseInt(document.getElementById('trSmoothness').value) || 50)) / 100
+                },
+                bl: {
+                    type: document.getElementById('blType').value,
+                    radius: Math.max(0, Math.min(1000, parseInt(document.getElementById('blRadius').value) || 20)),
+                    smoothness: Math.max(0, Math.min(100, parseInt(document.getElementById('blSmoothness').value) || 50)) / 100
+                },
+                br: {
+                    type: document.getElementById('brType').value,
+                    radius: Math.max(0, Math.min(1000, parseInt(document.getElementById('brRadius').value) || 20)),
+                    smoothness: Math.max(0, Math.min(100, parseInt(document.getElementById('brSmoothness').value) || 50)) / 100
+                }
+            };
+
+            let path = `M ${getStartX(corners.tl, corners.tl.radius)} 0`;
+
+            // Top edge to top-right
+            if (corners.tr.type === 'curved') {
+                path += ` L ${width - corners.tr.radius} 0`;
+                path += ` Q ${width} 0 ${width} ${corners.tr.radius}`;
+            } else if (corners.tr.type === 'inverted') {
+                const smoothOffset = corners.tr.radius * corners.tr.smoothness;
+                path += ` L ${width - corners.tr.radius - smoothOffset} 0`;
+                path += ` Q ${width - corners.tr.radius} 0 ${width - corners.tr.radius} ${smoothOffset}`;
+                path += ` Q ${width - corners.tr.radius} ${corners.tr.radius} ${width - smoothOffset} ${corners.tr.radius}`;
+                path += ` Q ${width} ${corners.tr.radius} ${width} ${corners.tr.radius + smoothOffset}`;
+            } else {
+                path += ` L ${width} 0`;
+            }
+
+            // Right edge to bottom-right
+            if (corners.br.type === 'curved') {
+                path += ` L ${width} ${height - corners.br.radius}`;
+                path += ` Q ${width} ${height} ${width - corners.br.radius} ${height}`;
+            } else if (corners.br.type === 'inverted') {
+                const smoothOffset = corners.br.radius * corners.br.smoothness;
+                path += ` L ${width} ${height - corners.br.radius - smoothOffset}`;
+                path += ` Q ${width} ${height - corners.br.radius} ${width - smoothOffset} ${height - corners.br.radius}`;
+                path += ` Q ${width - corners.br.radius} ${height - corners.br.radius} ${width - corners.br.radius} ${height - smoothOffset}`;
+                path += ` Q ${width - corners.br.radius} ${height} ${width - corners.br.radius - smoothOffset} ${height}`;
+            } else {
+                path += ` L ${width} ${height}`;
+            }
+
+            // Bottom edge to bottom-left
+            if (corners.bl.type === 'curved') {
+                path += ` L ${corners.bl.radius} ${height}`;
+                path += ` Q 0 ${height} 0 ${height - corners.bl.radius}`;
+            } else if (corners.bl.type === 'inverted') {
+                const smoothOffset = corners.bl.radius * corners.bl.smoothness;
+                path += ` L ${corners.bl.radius + smoothOffset} ${height}`;
+                path += ` Q ${corners.bl.radius} ${height} ${corners.bl.radius} ${height - smoothOffset}`;
+                path += ` Q ${corners.bl.radius} ${height - corners.bl.radius} ${smoothOffset} ${height - corners.bl.radius}`;
+                path += ` Q 0 ${height - corners.bl.radius} 0 ${height - corners.bl.radius - smoothOffset}`;
+            } else {
+                path += ` L 0 ${height}`;
+            }
+
+            // Left edge to top-left
+            if (corners.tl.type === 'curved') {
+                path += ` L 0 ${corners.tl.radius}`;
+                path += ` Q 0 0 ${corners.tl.radius} 0`;
+            } else if (corners.tl.type === 'inverted') {
+                const smoothOffset = corners.tl.radius * corners.tl.smoothness;
+                path += ` L 0 ${corners.tl.radius + smoothOffset}`;
+                path += ` Q 0 ${corners.tl.radius} ${smoothOffset} ${corners.tl.radius}`;
+                path += ` Q ${corners.tl.radius} ${corners.tl.radius} ${corners.tl.radius} ${smoothOffset}`;
+                path += ` Q ${corners.tl.radius} 0 ${corners.tl.radius + smoothOffset} 0`;
+            } else {
+                path += ` L 0 0`;
+            }
+
+            path += ' Z';
+
+            // Update preview
+            const previewSVG = document.getElementById('previewSVG');
+            const previewPath = document.getElementById('previewPath');
+            previewSVG.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            previewSVG.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+            const previewContainer = document.getElementById('previewContainer');
+            previewContainer.style.aspectRatio = `${width} / ${height}`;
+            previewPath.setAttribute('d', path);
+
+            // Generate code
+            const svgCode = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+  <path d="${path}" fill="#000000"/>
+</svg>`;
+
+            // Generate mask SVG (white fill for masking)
+            const maskSVG = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg"><path d="${path}" fill="white"/></svg>`;
+            // It's important to properly encode the SVG for use in CSS `url()`
+            // Replace characters that might break the URL or need encoding
+            const encodedMaskSVG = encodeURIComponent(maskSVG)
+                                    .replace(/'/g, '%27') // Single quotes
+                                    .replace(/"/g, '%22'); // Double quotes
+                                    // Removed the '+' to '%2B' as it often causes issues with URL encoding in CSS
+                                    // and browsers usually handle '+' as a space, which is not what we want for SVG.
+                                    // encodeURIComponent already handles spaces as '%20', so '+' needs specific attention if it appears in SVG.
+                                    // However, for typical SVG path data, '+' is not common in coordinates in a way that breaks.
+                                    // If there are issues, it's typically better to ensure the SVG itself doesn't contain unencoded '+'
+                                    // or explicitly replace it with %2B after encodeURIComponent.
+
+            // Generate Image SVG Code with comment
+            const imageCode = `/* Width: ${width}, Height: ${height}, Top Left Type: ${corners.tl.type}, Top Left Radius: ${corners.tl.radius}, Top Left Smoothness: ${(corners.tl.smoothness * 100).toFixed(0)}, Top Right Type: ${corners.tr.type}, Top Right Radius: ${corners.tr.radius}, Top Right Smoothness: ${(corners.tr.smoothness * 100).toFixed(0)}, Bottom Left Type: ${corners.bl.type}, Bottom Left Radius: ${corners.bl.radius}, Bottom Left Smoothness: ${(corners.bl.smoothness * 100).toFixed(0)}, Bottom Right Type: ${corners.br.type}, Bottom Right Radius: ${corners.br.radius}, Bottom Right Smoothness: ${(corners.br.smoothness * 100).toFixed(0)} */
+selector {
+  -webkit-mask-image: url('data:image/svg+xml;utf8,${encodedMaskSVG}');
+  mask-image: url('data:image/svg+xml;utf8,${encodedMaskSVG}');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  display: block; /* Or inline-block, flex, grid depending on context */
+  width: 100%;
+  height: auto; /* Or specific height */
+}`;
+
+            document.getElementById('svgCode').textContent = svgCode;
+            document.getElementById('imageCode').textContent = imageCode;
+        }
+
+        function getStartX(corner, radius) {
+            if (corner.type === 'curved') return radius;
+            if (corner.type === 'inverted') return radius + (radius * corner.smoothness);
+            return 0;
+        }
+
+        function copyTextToClipboard(text, button) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalText = button.textContent;
+                    const originalClasses = button.className;
+                    button.textContent = 'Copied!';
+                    button.classList.add('bg-gray-600');
+                    button.classList.remove('bg-gray-800', 'hover:bg-black', 'bg-blue-600', 'hover:bg-blue-700');
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                        button.className = originalClasses;
+                    }, 2000);
+                }).catch(err => {
+                    fallbackCopyText(text, button);
+                });
+            } else {
+                fallbackCopyText(text, button);
+            }
+        }
+
+        function fallbackCopyText(text, button) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    const originalText = button.textContent;
+                    const originalClasses = button.className;
+                    button.textContent = 'Copied!';
+                    button.classList.add('bg-gray-600');
+                    button.classList.remove('bg-gray-800', 'hover:bg-black', 'bg-blue-600', 'hover:bg-blue-700');
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                        button.className = originalClasses;
+                    }, 2000);
+                } else {
+                    alert('Failed to copy code. Please select and copy manually.');
+                }
+            } catch (err) {
+                alert('Failed to copy code. Please select and copy manually.');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function copySVGCode(event) {
+            const code = document.getElementById('svgCode').textContent;
+            copyTextToClipboard(code, event.target);
+        }
+
+        function copyImageCode(event) {
+            const code = document.getElementById('imageCode').textContent;
+            copyTextToClipboard(code, event.target);
+        }
+
+        function saveAsSVG(event) {
+            const svgCode = document.getElementById('svgCode').textContent;
+            const button = event.target;
+            try {
+                const blob = new Blob([svgCode], { type: 'image/svg+xml' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'maskcurver.svg';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                const originalText = button.textContent;
+                const originalClasses = button.className;
+                button.textContent = 'Saved!';
+                button.classList.remove('bg-gray-600', 'hover:bg-gray-700');
+                button.classList.add('bg-green-500');
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.className = originalClasses;
+                }, 2000);
+            } catch (err) {
+                alert('Failed to save SVG. Please try copying the code manually.');
+            }
+        }
+
+        function saveAsPNG(event) {
+            const svgElement = document.getElementById('previewSVG');
+            const button = event.target;
+            try {
+                const width = parseInt(document.getElementById('shapeWidth').value) || 1920;
+                const height = parseInt(document.getElementById('shapeHeight').value) || 1080;
+                const svgString = new XMLSerializer().serializeToString(svgElement);
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+
+                const img = new Image();
+                img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgString))); // Proper encoding for base64
+
+                img.onload = function() {
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const url = canvas.toDataURL('image/png');
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'maskcurver.png';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    const originalText = button.textContent;
+                    const originalClasses = button.className;
+                    button.textContent = 'Saved!';
+                    button.classList.remove('bg-rose-500', 'hover:bg-rose-600');
+                    button.classList.add('bg-purple-500');
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                        button.className = originalClasses;
+                    }, 2000);
+                };
+
+                img.onerror = function(err) {
+                    console.error("Image loading error:", err);
+                    alert('Failed to render SVG to PNG. This might be due to security restrictions or invalid SVG. Please try again or use the SVG download.');
+                };
+            } catch (err) {
+                console.error("PNG save error:", err);
+                alert('Failed to save PNG. Please try again or use the SVG download.');
+            }
+        }
+    </script>
+</body>
+</html>
